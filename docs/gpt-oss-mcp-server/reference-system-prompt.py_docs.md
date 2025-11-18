@@ -1,0 +1,87 @@
+# Documentation: reference-system-prompt.py
+
+## File Metadata
+- **Path**: `gpt-oss-mcp-server/reference-system-prompt.py`
+- **Size**: 1542 bytes
+- **Extension**: .py
+- **Type**: Source Code
+
+## Original Source
+
+```python
+import datetime
+
+from gpt_oss.tools.simple_browser import SimpleBrowserTool
+from gpt_oss.tools.simple_browser.backend import YouComBackend
+from gpt_oss.tools.python_docker.docker_tool import PythonTool
+from gpt_oss.tokenizer import tokenizer
+
+from openai_harmony import (
+    Conversation,
+    DeveloperContent,
+    HarmonyEncodingName,
+    Message,
+    ReasoningEffort,
+    Role,
+    SystemContent,
+    load_harmony_encoding,
+)
+
+encoding = load_harmony_encoding(HarmonyEncodingName.HARMONY_GPT_OSS)
+
+system_message_content = (SystemContent.new().with_reasoning_effort(
+    ReasoningEffort.LOW).with_conversation_start_date(
+        datetime.datetime.now().strftime("%Y-%m-%d")))
+
+backend = YouComBackend(source="web")
+browser_tool = SimpleBrowserTool(backend=backend)
+system_message_content = system_message_content.with_tools(
+    browser_tool.tool_config)
+
+python_tool = PythonTool()
+system_message_content = system_message_content.with_tools(
+    python_tool.tool_config)
+
+system_message = Message.from_role_and_content(Role.SYSTEM,
+                                               system_message_content)
+
+developer_message_content = DeveloperContent.new().with_instructions("")
+developer_message = Message.from_role_and_content(Role.DEVELOPER,
+                                                  developer_message_content)
+
+messages = [system_message, developer_message]
+
+conversation = Conversation.from_messages(messages)
+tokens = encoding.render_conversation(conversation)
+system_message = tokenizer.decode(tokens)
+print(system_message)
+
+```
+
+## High-Level Overview
+
+This Python file contains 0 class(es) and 0 function(s).
+
+## Detailed Walkthrough
+
+### Python Components
+
+
+
+## Usage Examples
+
+No explicit usage examples found in the file. Refer to tests or related documentation.
+
+## Related Files
+
+- `datetime` (imported)
+- `gpt_oss.tools.simple_browser` (imported)
+- `gpt_oss.tools.simple_browser.backend` (imported)
+- `gpt_oss.tools.python_docker.docker_tool` (imported)
+- `gpt_oss.tokenizer` (imported)
+- `openai_harmony` (imported)
+
+## Testing
+
+No explicit testing information found.
+
